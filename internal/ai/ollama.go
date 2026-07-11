@@ -3,9 +3,12 @@ package ai
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
+	"intellichat/internal/models"
 	"io"
 	"log"
 	"net/http"
+	"strings"
 )
 
 type OllamaRequest struct {
@@ -18,9 +21,14 @@ type OllamaResponse struct {
 	Response string `json:"response"`
 }
 
-func Ask(prompt string) (string, error) {
+func Ask(user *models.User, prompt string) (string, error) {
+	context := fmt.Sprintf(
+        "[Информация о студенте: Имя: %s, Уровень: %s, Цель: %s, Любимые темы: %s]\n\n",
+        user.Name, user.Level, user.Goal, strings.Join(user.Topics, ", "),
+    )
+
 	data := OllamaRequest{
-		Prompt: prompt,
+		Prompt: context + prompt,
 		Model:  "teacher",
 		Stream: false,
 	}
